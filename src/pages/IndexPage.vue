@@ -10,6 +10,9 @@
       :blurredbackground-high-framerate="configurationStore.configuration.uisettings.livestream_blurredbackground_high_framerate"
     ></preview-stream>
 
+    <!-- semi-transparent print queue status overlay -->
+    <PrintQueueOverlay v-if="configurationStore.configuration.print_queue_overlay.enabled" />
+
     <!-- layer display processing spinner grid to show user computer working hard -->
     <div v-if="stateStore.isStateProcessing" class="full-height full-width column justify-center content-center" style="position: absolute">
       <q-spinner-grid size="20em" />
@@ -114,6 +117,7 @@ import CountdownTimer from '@/components/CountdownTimer.vue'
 import type { TriggerSchema } from '@/types/trigger-schema'
 import { default as FrontpageTriggerButtons } from '@/components/FrontpageTriggerButtons.vue'
 import { default as PreviewStream } from '@/components/PreviewStream.vue'
+import PrintQueueOverlay from '@/components/PrintQueueOverlay.vue'
 import _ from 'lodash'
 import MediaItemApprovalViewer from '@/components/MediaItemApprovalViewer.vue'
 import type { UiFrameOverlay } from '@/dto/generated'
