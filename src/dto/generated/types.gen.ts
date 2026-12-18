@@ -1724,6 +1724,10 @@ export type PrintJobState = 'pending' | 'processing' | 'completed' | 'aborted' |
 export type PrintQueueStatus = {
     printer: PrinterInfo;
     /**
+     * Reachable
+     */
+    reachable?: boolean;
+    /**
      * Queue Depth
      */
     queue_depth: number;
