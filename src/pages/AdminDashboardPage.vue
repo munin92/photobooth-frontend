@@ -293,6 +293,24 @@
         </q-card-actions>
       </q-card>
 
+      <q-card flat class="q-mr-md q-mb-md column">
+        <q-card-section style="flex-grow: 1">
+          <q-list>
+            <q-item-label header>{{ $t('PRINT_ADMIN_TITLE') }}</q-item-label>
+            <q-item v-if="printQueueStore.enabled">
+              <q-item-section>
+                <q-item-label caption>{{ $t('PRINT_ADMIN_QUEUE_DEPTH') }}</q-item-label>
+                <q-item-label>{{ printQueueStore.queueDepth }}</q-item-label>
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-card-section>
+        <q-separator />
+        <q-card-actions align="right" vertical>
+          <q-btn no-caps flat color="green" :label="$t('PRINT_ADMIN_CLEAR')" @click="confirm_clear_print_queue = true" />
+        </q-card-actions>
+      </q-card>
+
       <q-card v-for="(backend_stats, _, index) in store.information_interval.backends" :key="index" flat class="q-mr-md q-mb-md">
         <q-card-section>
           <q-list>
@@ -371,6 +389,20 @@
         </q-card-actions>
       </q-card>
     </div>
+    <q-dialog v-model="confirm_clear_print_queue">
+      <q-card class="q-pa-sm" style="min-width: 350px" flat>
+        <q-card-section class="row items-center" style="flex-wrap: nowrap">
+          <q-avatar icon="sym_o_print_disabled" color="green" text-color="white" />
+          <span class="q-ml-sm">{{ $t('PRINT_ADMIN_CLEAR_CONFIRM') }}</span>
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
+          <q-btn no-caps v-close-popup :label="$t('PRINT_ADMIN_CLEAR')" color="negative" @click="clearPrintQueue" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
     <q-dialog v-model="confirm_reboot_host">
       <q-card class="q-pa-sm" style="min-width: 350px" flat>
         <q-card-section class="row items-center" style="flex-wrap: nowrap">
@@ -538,17 +570,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
 import { useMainStore } from '@/stores/main-store'
+import { usePrintQueueStore } from '@/stores/print-queue-store'
+import { Notify } from 'quasar'
 import { remoteProcedureCall } from '@/util/fetch_api.js'
 import { useI18n } from 'vue-i18n'
 import { getLanguageName, preferredLanguages, enableInContextTranslation } from '@/boot/i18n'
 import DashboardGenericStatsCard from '@/components/DashboardGenericStatsCard.vue'
 
-const { locale } = useI18n({ useScope: 'global' })
+const { locale, t } = useI18n({ useScope: 'global' })
 const store = useMainStore()
 const mediacollectionStore = useMediacollectionStore()
+const printQueueStore = usePrintQueueStore()
 const selected_field = ref('')
 const confirm_reset_limits_counter = ref(false)
 const confirm_reset_stats_counter = ref(false)
@@ -560,7 +595,16 @@ const confirm_install_systemctl = ref(false)
 const confirm_uninstall_systemctl = ref(false)
 const confirm_delete_all = ref(false)
 const confirm_clear_recycle_directory = ref(false)
+const confirm_clear_print_queue = ref(false)
 const builddate = new Date(import.meta.env.BUILD_DATE).toLocaleString()
+
+onMounted(() => printQueueStore.acquire())
+onBeforeUnmount(() => printQueueStore.release())
+
+const clearPrintQueue = async () => {
+  const canceled = await printQueueStore.cancelAll()
+  if (canceled !== null) Notify.create({ message: t('PRINT_ADMIN_CLEARED', { count: canceled }), color: 'positive' })
+}
 
 const displayResetLimitsConfirm = (field: string) => {
   selected_field.value = field

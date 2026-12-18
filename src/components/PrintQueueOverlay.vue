@@ -1,13 +1,20 @@
 <template>
+  <q-page-sticky v-if="problem" position="top" class="q-mt-lg">
+    <div id="print-queue-problem" class="overlay-box problem row items-center no-wrap q-px-md q-py-sm">
+      <q-icon name="sym_o_warning" size="md" class="q-mr-sm" />
+      <div class="text-subtitle1 text-weight-medium">{{ t(`PRINT_PROBLEM_${problem.toUpperCase()}`) }}</div>
+    </div>
+  </q-page-sticky>
+
   <q-page-sticky :position="position" class="q-ma-lg">
     <div
       id="print-queue-overlay"
-      class="glass-effect row items-center no-wrap q-gutter-x-sm q-px-md q-py-sm"
+      class="overlay-box row items-center no-wrap q-gutter-x-sm q-px-md q-py-sm"
       :style="{ '--overlay-opacity': opacity }"
     >
       <q-icon name="sym_o_print" size="sm" />
       <div class="column">
-        <div class="text-weight-medium">{{ t('PRINT_QUEUE_OVERLAY_QUEUED', { count: queueCount }) }}</div>
+        <div class="text-weight-medium">{{ t('PRINT_QUEUE_OVERLAY_QUEUED', { count: queueDepth }) }}</div>
         <div v-if="showPrinterStatus" class="text-caption" :class="statusColorClass">{{ statusText }}</div>
       </div>
     </div>
@@ -15,78 +22,71 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useIntervalFn } from '@vueuse/core'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import { _fetch } from '@/util/fetch_api.js'
 import { useConfigurationStore } from '@/stores/configuration-store'
-import type { components } from '@/dto/api'
-
-type PrintQueueStatus = components['schemas']['PrintQueueStatus']
-type PrinterStatus = components['schemas']['PrinterStatus']
+import { usePrintQueueStore } from '@/stores/print-queue-store'
 
 const { t } = useI18n()
 const configurationStore = useConfigurationStore()
+const printQueueStore = usePrintQueueStore()
 const { configuration } = storeToRefs(configurationStore)
+const { queueDepth, problem, status } = storeToRefs(printQueueStore)
+
+onMounted(() => printQueueStore.acquire())
+onBeforeUnmount(() => printQueueStore.release())
 
 const position = computed(() => configuration.value.print_queue_overlay.position)
 const opacity = computed(() => configuration.value.print_queue_overlay.opacity)
-const pollIntervalMs = computed(() => configuration.value.print_queue_overlay.poll_interval_ms)
 const showPrinterStatus = computed(() => configuration.value.print_queue_overlay.show_printer_status)
-
-const status = ref<PrintQueueStatus | null>(null)
-const queueCount = computed(() => status.value?.queue_depth ?? 0)
-const printerStatus = computed<PrinterStatus>(() => status.value?.printer_status ?? 'unknown')
+const printerStatus = computed(() => status.value?.printer.status ?? 'unknown')
 
 const statusText = computed(() => {
+  if (problem.value) return t('PRINT_QUEUE_OVERLAY_CHECK')
   switch (printerStatus.value) {
     case 'busy':
       return t('PRINT_QUEUE_OVERLAY_PRINTING')
     case 'ok':
       return t('PRINT_QUEUE_OVERLAY_IDLE')
     default:
-      return t('PRINT_QUEUE_OVERLAY_CHECK')
+      return t('PRINT_QUEUE_OVERLAY_UNKNOWN')
   }
 })
 
 const statusColorClass = computed(() => {
+  if (problem.value) return 'text-negative'
   switch (printerStatus.value) {
     case 'busy':
       return 'text-info'
     case 'ok':
       return 'text-positive'
     default:
-      return 'text-negative'
+      return 'text-grey'
   }
-})
-
-const fetchQueueStatus = async () => {
-  try {
-    const response = await _fetch('/api/print/queue-status')
-    if (!response.ok) {
-      return
-    }
-    status.value = (await response.json()) as PrintQueueStatus
-  } catch (error) {
-    console.error('failed to fetch print queue status', error)
-  }
-}
-
-// useIntervalFn polls immediately and restarts automatically when the interval changes; cleaned up on unmount.
-const { pause, resume } = useIntervalFn(fetchQueueStatus, pollIntervalMs, { immediateCallback: true })
-watch(pollIntervalMs, () => {
-  pause()
-  resume()
 })
 </script>
 
 <style lang="scss" scoped>
-#print-queue-overlay {
+#print-queue-overlay,
+#print-queue-problem {
   pointer-events: none;
   user-select: none;
+}
+
+#print-queue-problem {
+  max-width: min(60vw, 560px);
+}
+
+.overlay-box {
   border-radius: 8px;
   backdrop-filter: blur(10px);
   background: color-mix(in srgb, var(--q-dark-page) calc(var(--overlay-opacity) * 100%), transparent);
+
+  &.problem {
+    color: white;
+    --overlay-opacity: 1;
+    background: color-mix(in srgb, var(--q-negative) 90%, transparent);
+  }
 }
 </style>

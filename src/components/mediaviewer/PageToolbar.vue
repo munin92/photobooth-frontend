@@ -1,6 +1,9 @@
 <template>
   <q-page-sticky position="bottom" id="gallery-toolbar" class="toolbar" v-if="item">
     <div class="q-mb-lg action-buttons col">
+      <div v-if="printQueueStore.enabled" class="row flex flex-center">
+        <PrintStatusLine :mediaitem-id="item.id" />
+      </div>
       <div class="q-pa-md row flex flex-center">
         <q-btn
           v-if="showDelete"
@@ -87,6 +90,10 @@ import { default as FrontpageTriggerButtons } from '../FrontpageTriggerButtons.v
 import type { TriggerSchema } from '@/types/trigger-schema'
 import type { MediaitemPublic } from '@/dto/generated'
 import { isPrintableImage } from '@/util/media_is_type'
+import PrintStatusLine from '../PrintStatusLine.vue'
+import { usePrintQueueStore } from '@/stores/print-queue-store'
+
+const printQueueStore = usePrintQueueStore()
 
 const confirmDeleteDialog = ref(false)
 

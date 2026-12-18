@@ -5,6 +5,7 @@
         <router-link :to="`${$route.path}/mediaviewer/${item.id}`">
           <q-card class="q-ma-xs no-shadow">
             <MediaItemThumbnailViewer :item="item" />
+            <PrintStatusBadge v-if="printQueueStore.enabled" :mediaitem-id="item.id" />
           </q-card>
         </router-link>
       </q-intersection>
@@ -14,13 +15,19 @@
   </q-page>
 </template>
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
 import { default as MediaItemThumbnailViewer } from '@/components/MediaItemThumbnailViewer.vue'
+import PrintStatusBadge from '@/components/PrintStatusBadge.vue'
+import { usePrintQueueStore } from '@/stores/print-queue-store'
 
 const configurationStore = useConfigurationStore()
 const mediacollectionStore = useMediacollectionStore()
+const printQueueStore = usePrintQueueStore()
+
+onMounted(() => printQueueStore.acquire())
+onBeforeUnmount(() => printQueueStore.release())
 
 const isGalleryEmpty = computed(() => {
   return mediacollectionStore.collection_number_of_items == 0

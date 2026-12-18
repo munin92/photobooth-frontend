@@ -85,6 +85,20 @@
             @trigger-action="invokeAction"
           ></PageToolbar>
 
+          <q-dialog v-model="showDialogConfirmReprint">
+            <q-card id="gallery-confirm-reprint-dialog" class="q-pa-sm" style="min-width: 350px" flat>
+              <q-card-section class="row items-center" style="flex-wrap: nowrap">
+                <q-avatar icon="sym_o_print" color="primary" text-color="white" />
+                <span class="q-ml-sm">{{ reprintMessage }}</span>
+              </q-card-section>
+
+              <q-card-actions align="right">
+                <q-btn v-close-popup flat no-caps :label="$t('BTN_LABEL_CANCEL')" />
+                <q-btn v-close-popup no-caps color="primary" :label="$t('PRINT_CONFIRM_AGAIN')" @click="runShareAction(pendingShareConfigIndex)" />
+              </q-card-actions>
+            </q-card>
+          </q-dialog>
+
           <q-dialog v-model="showDialogShareActionWithParameters">
             <PageShareParameters
               :parameters="configurationStore.configuration.share.actions[shareActionWithParametersConfigIndex].processing.parameters ?? []"
@@ -137,6 +151,8 @@ import { type ShareSchema } from '@/components/ShareTriggerButtons.vue'
 import { remoteProcedureCall, _fetch } from '@/util/fetch_api.js'
 import { watchDebounced } from '@vueuse/core'
 import { default as MediaItemPreviewViewer } from '@/components/MediaItemPreviewViewer.vue'
+import { usePrintQueueStore } from '@/stores/print-queue-store'
+import { isPrintAction } from '@/util/print-status'
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -145,6 +161,7 @@ const router = useRouter()
 const mainStore = useMainStore()
 const configurationStore = useConfigurationStore()
 const mediacollectionStore = useMediacollectionStore()
+const printQueueStore = usePrintQueueStore()
 const selectedMediaitemId = ref<string | null>(null)
 const openFilterDialog = ref(false)
 const headercountdowntimer = ref(false) // likely not used here, move to newitempresenter and approval...
@@ -155,6 +172,8 @@ const processingEffectItemIds = computed(() => Object.keys(pendingFilters.value)
 let unmounted = false
 const showDialogShareActionWithParameters = ref(false)
 const shareActionWithParametersConfigIndex = ref(0)
+const showDialogConfirmReprint = ref(false)
+const pendingShareConfigIndex = ref(0)
 const available_filter = ref([])
 const qrShareUrls = ref([])
 const props = defineProps<{
@@ -298,7 +317,21 @@ const doDeleteItem = (id: string) => {
   mediacollectionStore.deleteItem(id)
   router.back()
 }
+const reprintMessage = computed(() => {
+  const stats = selectedMediaitemId.value ? printQueueStore.statsFor(selectedMediaitemId.value) : undefined
+  return stats && stats.queued > 0 ? t('PRINT_CONFIRM_QUEUED', { count: stats.queued }) : t('PRINT_CONFIRM_PRINTING')
+})
 const doShareAction = (config_index: number) => {
+  const stats = selectedMediaitemId.value ? printQueueStore.statsFor(selectedMediaitemId.value) : undefined
+  const printOpen = !!stats && (stats.queued > 0 || stats.printing)
+  if (printQueueStore.enabled && printOpen && isPrintAction(configurationStore.configuration.share.actions[config_index].processing)) {
+    pendingShareConfigIndex.value = config_index
+    showDialogConfirmReprint.value = true
+    return
+  }
+  runShareAction(config_index)
+}
+const runShareAction = async (config_index: number) => {
   console.log('doShareAction', selectedMediaitemId.value, config_index)
 
   const askUserForInput = configurationStore.configuration.share.actions[config_index].processing.ask_user_for_parameter_input
@@ -308,7 +341,8 @@ const doShareAction = (config_index: number) => {
     showDialogShareActionWithParameters.value = true
   } else {
     // there are no parameters from user required here -> go on and use default values without further questions
-    remoteProcedureCall(`/api/share/actions/${selectedMediaitemId.value}/${config_index}`, 'POST')
+    await remoteProcedureCall(`/api/share/actions/${selectedMediaitemId.value}/${config_index}`, 'POST')
+    void printQueueStore.refresh()
   }
 }
 const doShareActionWithParameters = async (config_index: number, input_data: unknown) => {
@@ -325,6 +359,7 @@ const doShareActionWithParameters = async (config_index: number, input_data: unk
     if (!response.ok) {
       throw new Error(`Network error:${response.status} ${response.statusText}}`)
     }
+    void printQueueStore.refresh()
   } catch (error) {
     console.error(error)
     const msg = error instanceof Error ? error.message : String(error)
