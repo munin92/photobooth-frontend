@@ -84,6 +84,7 @@ export type AppConfig = {
     uisettings: GroupUiSettings;
     cameras: GroupCameras;
     hardwareinputoutput: GroupHardwareInputOutput;
+    print_queue_overlay: GroupPrintQueueOverlay;
     misc: GroupMisc;
 };
 
@@ -338,6 +339,7 @@ export type CollageProcessing = {
      * Texts and images (like logos or watermarks) to overlay on final collage. Elements are drawn in list order, later elements on top. Pos_x/Pos_y is the element's top-left corner in pixel starting 0/0 at top-left in image. Rotation is around the element's center. Files need to be located in working directory/userdata*
      */
     canvas_elements?: Array<TextElementConfig | ImageElementConfig>;
+    watermark?: Watermark;
 };
 
 /**
@@ -1176,6 +1178,44 @@ export type GroupMisc = {
 };
 
 /**
+ * Print Queue Overlay
+ *
+ * Configure the print queue overlay shown on top of the booth's UI.
+ */
+export type GroupPrintQueueOverlay = {
+    /**
+     * Enabled
+     *
+     * Enable the print queue overlay displaying pending print jobs.
+     */
+    enabled: boolean;
+    /**
+     * Position
+     *
+     * Corner of the screen the print queue overlay is anchored to.
+     */
+    position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+    /**
+     * Opacity
+     *
+     * Opacity of the overlay, from 0.0 (transparent) to 1.0 (opaque).
+     */
+    opacity: number;
+    /**
+     * Poll Interval Ms
+     *
+     * Interval in milliseconds to poll the print queue for updates.
+     */
+    poll_interval_ms: number;
+    /**
+     * Show Printer Status
+     *
+     * Show the printer status (e.g. idle, printing, error) in the overlay.
+     */
+    show_printer_status: boolean;
+};
+
+/**
  * Define Share and Print Actions
  *
  * Configure share or print actions.
@@ -1466,6 +1506,32 @@ export type KeyboardTrigger = {
 };
 
 /**
+ * MediaPrintStats
+ */
+export type MediaPrintStats = {
+    /**
+     * Queued
+     */
+    queued: number;
+    /**
+     * Printing
+     */
+    printing: boolean;
+    /**
+     * Completed
+     */
+    completed: number;
+    /**
+     * Failed
+     */
+    failed: number;
+    /**
+     * Canceled
+     */
+    canceled: number;
+};
+
+/**
  * MediaitemPublic
  */
 export type MediaitemPublic = {
@@ -1610,7 +1676,96 @@ export type PathListItem = {
 /**
  * PluginFilters
  */
-export type PluginFilters = 'original' | 'FilterPilgram2._1977' | 'FilterPilgram2.aden' | 'FilterPilgram2.amaro' | 'FilterPilgram2.ashby' | 'FilterPilgram2.brannan' | 'FilterPilgram2.brooklyn' | 'FilterPilgram2.charmes' | 'FilterPilgram2.clarendon' | 'FilterPilgram2.crema' | 'FilterPilgram2.dogpatch' | 'FilterPilgram2.earlybird' | 'FilterPilgram2.gingham' | 'FilterPilgram2.ginza' | 'FilterPilgram2.hefe' | 'FilterPilgram2.helena' | 'FilterPilgram2.hudson' | 'FilterPilgram2.inkwell' | 'FilterPilgram2.juno' | 'FilterPilgram2.kelvin' | 'FilterPilgram2.lark' | 'FilterPilgram2.lofi' | 'FilterPilgram2.ludwig' | 'FilterPilgram2.maven' | 'FilterPilgram2.mayfair' | 'FilterPilgram2.moon' | 'FilterPilgram2.nashville' | 'FilterPilgram2.perpetua' | 'FilterPilgram2.poprocket' | 'FilterPilgram2.reyes' | 'FilterPilgram2.rise' | 'FilterPilgram2.sierra' | 'FilterPilgram2.skyline' | 'FilterPilgram2.slumber' | 'FilterPilgram2.stinson' | 'FilterPilgram2.sutro' | 'FilterPilgram2.toaster' | 'FilterPilgram2.valencia' | 'FilterPilgram2.walden' | 'FilterPilgram2.willow' | 'FilterPilgram2.xpro2';
+export type PluginFilters = 'original' | 'FilterPilgram2._1977' | 'FilterPilgram2.aden' | 'FilterPilgram2.amaro' | 'FilterPilgram2.ashby' | 'FilterPilgram2.brannan' | 'FilterPilgram2.brooklyn' | 'FilterPilgram2.charmes' | 'FilterPilgram2.clarendon' | 'FilterPilgram2.crema' | 'FilterPilgram2.dogpatch' | 'FilterPilgram2.earlybird' | 'FilterPilgram2.gingham' | 'FilterPilgram2.ginza' | 'FilterPilgram2.hefe' | 'FilterPilgram2.helena' | 'FilterPilgram2.hudson' | 'FilterPilgram2.inkwell' | 'FilterPilgram2.juno' | 'FilterPilgram2.kelvin' | 'FilterPilgram2.lark' | 'FilterPilgram2.lofi' | 'FilterPilgram2.ludwig' | 'FilterPilgram2.maven' | 'FilterPilgram2.mayfair' | 'FilterPilgram2.moon' | 'FilterPilgram2.nashville' | 'FilterPilgram2.perpetua' | 'FilterPilgram2.poprocket' | 'FilterPilgram2.reyes' | 'FilterPilgram2.rise' | 'FilterPilgram2.sierra' | 'FilterPilgram2.skyline' | 'FilterPilgram2.slumber' | 'FilterPilgram2.stinson' | 'FilterPilgram2.sutro' | 'FilterPilgram2.toaster' | 'FilterPilgram2.valencia' | 'FilterPilgram2.walden' | 'FilterPilgram2.willow' | 'FilterPilgram2.xpro2' | 'FilterAiRestyler.vintage-1920s' | 'FilterAiRestyler.pixar-3d' | 'FilterAiRestyler.anime' | 'FilterAiRestyler.astronaut' | 'FilterAiRestyler.lego' | 'FilterAiRestyler.cartoon' | 'FilterAiRestyler.clay' | 'FilterAiRestyler.comic' | 'FilterAiRestyler.cyberpunk' | 'FilterAiRestyler.impasto' | 'FilterAiRestyler.kids' | 'FilterAiRestyler.marble' | 'FilterAiRestyler.medieval' | 'FilterAiRestyler.neotokyo' | 'FilterAiRestyler.pencil-sketch' | 'FilterAiRestyler.pop-art' | 'FilterAiRestyler.renaissance' | 'FilterAiRestyler.retro' | 'FilterAiRestyler.scifi' | 'FilterAiRestyler.superhero' | 'FilterAiRestyler.vaporwave' | 'FilterAiRestyler.watercolor';
+
+/**
+ * PrintCancelAllResult
+ */
+export type PrintCancelAllResult = {
+    /**
+     * Canceled
+     */
+    canceled: number;
+};
+
+/**
+ * PrintCancelResult
+ */
+export type PrintCancelResult = {
+    /**
+     * Canceled
+     */
+    canceled: number;
+};
+
+/**
+ * PrintJob
+ */
+export type PrintJob = {
+    /**
+     * Id
+     */
+    id: string;
+    state: PrintJobState;
+    /**
+     * Mediaitem Id
+     */
+    mediaitem_id?: string | null;
+};
+
+/**
+ * PrintJobState
+ */
+export type PrintJobState = 'pending' | 'processing' | 'completed' | 'aborted' | 'canceled';
+
+/**
+ * PrintQueueStatus
+ */
+export type PrintQueueStatus = {
+    printer: PrinterInfo;
+    /**
+     * Queue Depth
+     */
+    queue_depth: number;
+    /**
+     * Jobs
+     */
+    jobs: Array<PrintJob>;
+    /**
+     * Media
+     */
+    media: {
+        [key: string]: MediaPrintStats;
+    };
+    /**
+     * Timestamp
+     */
+    timestamp: number;
+};
+
+/**
+ * PrinterInfo
+ */
+export type PrinterInfo = {
+    /**
+     * Name
+     */
+    name: string;
+    status: PrinterStatus;
+    /**
+     * Reasons
+     */
+    reasons?: Array<string>;
+    /**
+     * Message
+     */
+    message?: string | null;
+};
+
+/**
+ * PrinterStatus
+ */
+export type PrinterStatus = 'ok' | 'busy' | 'disabled' | 'unknown';
 
 /**
  * Process mediaitem before printing on paper
@@ -1841,6 +1996,7 @@ export type SingleImageProcessing = {
      * Texts and images (like logos or watermarks) to overlay on images after capture. Elements are drawn in list order, later elements on top. Pos_x/Pos_y is the element's top-left corner in pixel starting 0/0 at top-left in image. Rotation is around the element's center. Files need to be located in working directory/userdata*
      */
     elements: Array<TextElementConfig | ImageElementConfig>;
+    watermark: Watermark;
 };
 
 /**
@@ -2403,6 +2559,30 @@ export type VideoProcessing = {
 };
 
 /**
+ * Watermark
+ */
+export type Watermark = {
+    /**
+     * Enable
+     *
+     * Enable watermark to be applied to the final processed image.
+     */
+    enable: boolean;
+    /**
+     * Image
+     *
+     * Image to overlay on the final result. Use a PNG with transparency; files need to be located in working directory/userdata*.
+     */
+    image: string | null;
+    /**
+     * Fill Method
+     *
+     * Scale and center the watermark while preserving its aspect ratio. Cover fills the image and may crop the watermark; contain shows the entire watermark.
+     */
+    fill_method: 'cover' | 'contain';
+};
+
+/**
  * Each camera is hooked to a node.
  */
 export type WigglecamNodes = {
@@ -2719,6 +2899,52 @@ export type ApiGetitemApiMediacollectionItemIdGetResponses = {
 };
 
 export type ApiGetitemApiMediacollectionItemIdGetResponse = ApiGetitemApiMediacollectionItemIdGetResponses[keyof ApiGetitemApiMediacollectionItemIdGetResponses];
+
+export type ApiPrintQueueStatusApiPrintQueueStatusGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/print/queue-status';
+};
+
+export type ApiPrintQueueStatusApiPrintQueueStatusGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PrintQueueStatus;
+};
+
+export type ApiPrintQueueStatusApiPrintQueueStatusGetResponse = ApiPrintQueueStatusApiPrintQueueStatusGetResponses[keyof ApiPrintQueueStatusApiPrintQueueStatusGetResponses];
+
+export type ApiPrintCancelMediaApiPrintMediaMediaitemIdCancelPostData = {
+    body?: never;
+    path: {
+        /**
+         * Mediaitem Id
+         */
+        mediaitem_id: string;
+    };
+    query?: never;
+    url: '/api/print/media/{mediaitem_id}/cancel';
+};
+
+export type ApiPrintCancelMediaApiPrintMediaMediaitemIdCancelPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiPrintCancelMediaApiPrintMediaMediaitemIdCancelPostError = ApiPrintCancelMediaApiPrintMediaMediaitemIdCancelPostErrors[keyof ApiPrintCancelMediaApiPrintMediaMediaitemIdCancelPostErrors];
+
+export type ApiPrintCancelMediaApiPrintMediaMediaitemIdCancelPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PrintCancelResult;
+};
+
+export type ApiPrintCancelMediaApiPrintMediaMediaitemIdCancelPostResponse = ApiPrintCancelMediaApiPrintMediaMediaitemIdCancelPostResponses[keyof ApiPrintCancelMediaApiPrintMediaMediaitemIdCancelPostResponses];
 
 export type ApiGetPreviewImageFilteredApiProcessingApprovalCaptureIdGetData = {
     body?: never;
@@ -3752,6 +3978,22 @@ export type ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponses = {
 };
 
 export type ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponse = ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponses[keyof ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponses];
+
+export type ApiAdminPrintCancelAllApiAdminPrintCancelAllPostData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/print/cancel-all';
+};
+
+export type ApiAdminPrintCancelAllApiAdminPrintCancelAllPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PrintCancelAllResult;
+};
+
+export type ApiAdminPrintCancelAllApiAdminPrintCancelAllPostResponse = ApiAdminPrintCancelAllApiAdminPrintCancelAllPostResponses[keyof ApiAdminPrintCancelAllApiAdminPrintCancelAllPostResponses];
 
 export type ApiGetitemsGetMediaDimensionMediaitemIdGetData = {
     body?: never;
