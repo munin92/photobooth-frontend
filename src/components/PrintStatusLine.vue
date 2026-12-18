@@ -36,6 +36,9 @@ const stats = computed(() => printQueueStore.statsFor(props.mediaitemId))
 const state = computed(() => mediaPrintState(stats.value))
 const cancelable = computed(() => state.value === 'queued' || state.value === 'printing')
 
+const completedSuffix = () =>
+  stats.value && stats.value.completed > 0 ? `, ${t('PRINT_STATUS_COMPLETED_COUNT', { count: stats.value.completed })}` : ''
+
 const text = computed(() => {
   const queued = stats.value?.queued ?? 0
   switch (state.value) {
@@ -46,7 +49,7 @@ const text = computed(() => {
     case 'completed':
       return t('PRINT_STATUS_COMPLETED')
     case 'failed':
-      return t('PRINT_STATUS_FAILED')
+      return t('PRINT_STATUS_FAILED', { count: stats.value?.failed ?? 0 }) + completedSuffix()
     default:
       return ''
   }

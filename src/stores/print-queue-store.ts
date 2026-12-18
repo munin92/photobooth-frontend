@@ -7,21 +7,24 @@ import { printerProblem } from '@/util/print-status'
 import { useConfigurationStore } from '@/stores/configuration-store'
 
 const DEFAULT_INTERVAL_MS = 2000
+const MAX_FETCH_FAILURES = 3
 
 export const usePrintQueueStore = defineStore('print-queue-store', () => {
   const configurationStore = useConfigurationStore()
   const status = ref<PrintQueueStatus | null>(null)
   let consumers = 0
   let timer: ReturnType<typeof setTimeout> | null = null
+  const failedFetches = ref(0)
   let inflight = false
 
   const enabled = computed(() => configurationStore.configuration.print_queue_overlay?.enabled ?? false)
   const intervalMs = computed(() => configurationStore.configuration.print_queue_overlay?.poll_interval_ms || DEFAULT_INTERVAL_MS)
   const queueDepth = computed(() => status.value?.queue_depth ?? 0)
-  const problem = computed(() => printerProblem(status.value?.printer))
+  const serviceDown = computed(() => failedFetches.value >= MAX_FETCH_FAILURES || status.value?.reachable === false)
+  const problem = computed(() => (serviceDown.value ? 'service' : printerProblem(status.value?.printer)))
 
   function statsFor(mediaitemId: string): MediaPrintStats | undefined {
-    return status.value?.media?.[mediaitemId]
+    return serviceDown.value ? undefined : status.value?.media?.[mediaitemId]
   }
 
   async function refresh() {
@@ -29,8 +32,11 @@ export const usePrintQueueStore = defineStore('print-queue-store', () => {
     inflight = true
     try {
       const response = await _fetch('/api/print/queue-status')
-      if (response.ok) status.value = (await response.json()) as PrintQueueStatus
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+      status.value = (await response.json()) as PrintQueueStatus
+      failedFetches.value = 0
     } catch (error) {
+      failedFetches.value++
       console.warn('failed to fetch print queue status', error)
     } finally {
       inflight = false

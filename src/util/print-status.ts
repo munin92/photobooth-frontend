@@ -1,6 +1,6 @@
 import type { MediaPrintStats, PrinterInfo } from '@/dto/generated'
 
-export type PrinterProblem = 'unreachable' | 'paper' | 'ink' | 'jam' | 'stopped'
+export type PrinterProblem = 'unreachable' | 'paper' | 'ink' | 'jam' | 'stopped' | 'service'
 export type MediaPrintState = 'printing' | 'queued' | 'completed' | 'failed'
 
 const REASON_RE = /^(.+?)(?:-(error|warning|report))?$/
@@ -32,8 +32,8 @@ export function mediaPrintState(stats: MediaPrintStats | null | undefined): Medi
   if (!stats) return null
   if (stats.printing) return 'printing'
   if (stats.queued > 0) return 'queued'
-  if (stats.completed > 0) return 'completed'
   if (stats.failed > 0) return 'failed'
+  if (stats.completed > 0) return 'completed'
   return null
 }
 
