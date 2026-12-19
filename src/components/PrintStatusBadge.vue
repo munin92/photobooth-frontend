@@ -2,20 +2,21 @@
   <div v-if="state" class="print-status-badge row items-center no-wrap q-px-sm q-py-xs" :class="`print-status-${state}`">
     <q-spinner v-if="state === 'printing'" size="20px" color="white" />
     <q-icon v-else :name="icon" size="20px" color="white" />
-    <span v-if="state === 'queued'" class="q-ml-xs text-weight-bold">{{ stats?.queued }}</span>
+    <span v-if="open > 0" class="q-ml-xs text-weight-bold">{{ open }}</span>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { usePrintQueueStore } from '@/stores/print-queue-store'
-import { mediaPrintState } from '@/util/print-status'
+import { mediaPrintState, openPrints } from '@/util/print-status'
 
 const props = defineProps<{ mediaitemId: string }>()
 const printQueueStore = usePrintQueueStore()
 
 const stats = computed(() => printQueueStore.statsFor(props.mediaitemId))
 const state = computed(() => mediaPrintState(stats.value))
+const open = computed(() => openPrints(stats.value))
 const icon = computed(() => {
   switch (state.value) {
     case 'completed':

@@ -37,6 +37,10 @@ export function mediaPrintState(stats: MediaPrintStats | null | undefined): Medi
   return null
 }
 
+export function openPrints(stats: MediaPrintStats | null | undefined): number {
+  return stats ? stats.queued + (stats.printing ? 1 : 0) : 0
+}
+
 export function isPrintAction(processing: { printer_name?: string; share_command?: string }): boolean {
   return !!processing.printer_name || /^\s*lpr?\b/.test(processing.share_command ?? '')
 }
