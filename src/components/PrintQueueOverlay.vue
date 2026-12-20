@@ -55,14 +55,14 @@ const statusText = computed(() => {
 })
 
 const statusColorClass = computed(() => {
-  if (problem.value) return 'text-negative'
+  if (problem.value) return 'text-red-3'
   switch (printerStatus.value) {
     case 'busy':
-      return 'text-info'
+      return 'text-light-blue-3'
     case 'ok':
-      return 'text-positive'
+      return 'text-green-4'
     default:
-      return 'text-grey'
+      return 'text-grey-4'
   }
 })
 </script>
@@ -76,15 +76,20 @@ const statusColorClass = computed(() => {
 
 #print-queue-problem {
   max-width: min(60vw, 560px);
+
+  // too narrow for button, warning and status box side by side
+  @media (orientation: portrait) {
+    margin-top: 130px;
+  }
 }
 
 .overlay-box {
   border-radius: 8px;
+  color: white;
   backdrop-filter: blur(10px);
   background: color-mix(in srgb, var(--q-dark-page) calc(var(--overlay-opacity) * 100%), transparent);
 
   &.problem {
-    color: white;
     --overlay-opacity: 1;
     background: color-mix(in srgb, var(--q-negative) 90%, transparent);
   }

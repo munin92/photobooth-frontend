@@ -10,8 +10,8 @@
       :blurredbackground-high-framerate="configurationStore.configuration.uisettings.livestream_blurredbackground_high_framerate"
     ></preview-stream>
 
-    <!-- semi-transparent print queue status overlay -->
-    <PrintQueueOverlay v-if="configurationStore.configuration.print_queue_overlay.enabled" />
+    <!-- semi-transparent print queue status overlay, hidden while the recording indicator uses the corner -->
+    <PrintQueueOverlay v-if="configurationStore.configuration.print_queue_overlay.enabled && !stateStore.isStateRecording" />
 
     <!-- layer display processing spinner grid to show user computer working hard -->
     <div v-if="stateStore.isStateProcessing" class="full-height full-width column justify-center content-center" style="position: absolute">
