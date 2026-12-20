@@ -1,6 +1,6 @@
 import type { MediaPrintStats, PrinterInfo } from '@/dto/generated'
 
-export type PrinterProblem = 'unreachable' | 'paper' | 'ink' | 'jam' | 'stopped' | 'service'
+export type PrinterProblem = 'unreachable' | 'paper' | 'tray' | 'ink' | 'jam' | 'stopped' | 'service'
 export type MediaPrintState = 'printing' | 'queued' | 'completed' | 'failed'
 
 const REASON_RE = /^(.+?)(?:-(error|warning|report))?$/
@@ -23,6 +23,7 @@ export function printerProblem(printer: PrinterInfo | null | undefined): Printer
   if (reasons.includes('offline') || /unavailable|not responding/.test(message)) return 'unreachable'
   if (reasons.includes('media-jam')) return 'jam'
   if (reasons.includes('media-empty') || reasons.includes('media-needed')) return 'paper'
+  if (reasons.includes('input-tray-missing')) return 'tray'
   if (reasons.includes('marker-supply-empty')) return 'ink'
   if (printer.status === 'disabled' || reasons.includes('paused') || reasons.includes('shutdown')) return 'stopped'
   return null

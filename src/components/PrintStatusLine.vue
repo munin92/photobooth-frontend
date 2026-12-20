@@ -11,7 +11,7 @@
       dense
       class="q-ml-sm print-status-cancel"
       icon="sym_o_cancel"
-      :label="$t('PRINT_STATUS_CANCEL')"
+      :label="$t(state === 'printing' ? 'PRINT_STATUS_CANCEL_WAITING' : 'PRINT_STATUS_CANCEL')"
       :loading="canceling"
       @click.stop="cancel"
     />
@@ -21,6 +21,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Notify } from 'quasar'
 import { usePrintQueueStore } from '@/stores/print-queue-store'
 import { mediaPrintState } from '@/util/print-status'
 
@@ -34,7 +35,8 @@ onBeforeUnmount(() => printQueueStore.release())
 
 const stats = computed(() => printQueueStore.statsFor(props.mediaitemId))
 const state = computed(() => mediaPrintState(stats.value))
-const cancelable = computed(() => state.value === 'queued' || state.value === 'printing')
+// The printer finishes a job it already received, so only waiting jobs can be canceled.
+const cancelable = computed(() => (stats.value?.queued ?? 0) > 0)
 
 const completedSuffix = () =>
   stats.value && stats.value.completed > 0 ? `, ${t('PRINT_STATUS_COMPLETED_COUNT', { count: stats.value.completed })}` : ''
@@ -58,7 +60,8 @@ const text = computed(() => {
 async function cancel() {
   canceling.value = true
   try {
-    await printQueueStore.cancelMedia(props.mediaitemId)
+    const canceled = await printQueueStore.cancelMedia(props.mediaitemId)
+    if (canceled === 0) Notify.create({ message: t('PRINT_STATUS_CANCEL_TOO_LATE'), color: 'info' })
   } finally {
     canceling.value = false
   }
